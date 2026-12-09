@@ -1,7 +1,7 @@
 package com.ruslan.apibalego.pack
 
 import com.ruslan.apibalego.ApibalegoMod
-import com.ruslan.apibalego.config.ApiBalegoConfig
+import com.ruslan.apibalego.config.apibalegoConfig
 import com.ruslan.apibalego.handlers.RemoteDatapackHandler
 import com.ruslan.apibalego.http.ApiEntryRaw
 import com.ruslan.apibalego.http.ApiEntryRegistry
@@ -29,11 +29,11 @@ object PreloadPackSync {
     fun serverRepositorySource() = ApibalegoRepositorySource(serverDatapackDir(), PackType.SERVER_DATA)
 
     fun preloadServerDatapacks() {
-        if (!ApiBalegoConfig.webDataSync || !ApiBalegoConfig.remoteDatapackSync) return
+        if (!apibalegoConfig.webDataSync || !apibalegoConfig.remoteDatapackSync) return
 
         // still filter client side later as type query param is not necessarily honored
         val url = "${GamemasterApi.syncUrl()}?type=${urlEncode(ID_API_HANDLER_DATAPACK.toString())}"
-        val rawEntries = fetchEntries(url, ApiBalegoConfig.dataSyncApiKey)
+        val rawEntries = fetchEntries(url, apibalegoConfig.dataSyncApiKey)
         if (rawEntries == null) {
             ApibalegoMod.LOGGER.warn("Preload datapack sync: gamemaster unreachable, using whatever's already on disk")
             return

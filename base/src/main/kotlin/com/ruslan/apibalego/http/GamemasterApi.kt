@@ -2,7 +2,7 @@ package com.ruslan.apibalego.http
 
 import com.filloax.fxlib.api.EventUtil
 import com.ruslan.apibalego.ApibalegoMod
-import com.ruslan.apibalego.config.ApiBalegoConfig
+import com.ruslan.apibalego.config.apibalegoConfig
 import com.ruslan.apibalego.trigger.TriggerHandler
 import kotlinx.serialization.builtins.ListSerializer
 import net.minecraft.server.MinecraftServer
@@ -28,15 +28,15 @@ object GamemasterApi {
     }
 
     fun init() {
-        DataRemoteSync.params(ApiBalegoConfig.dataSyncEndpoint).headers["apiKey"] = ApiBalegoConfig.dataSyncApiKey
+        DataRemoteSync.params(apibalegoConfig.dataSyncEndpoint).headers["apiKey"] = apibalegoConfig.dataSyncApiKey
 
-        DataRemoteSync.subscribe(ApiBalegoConfig.dataSyncEndpoint, syncUrl(), ListSerializer(ApiEntryRaw.serializer()), ::handleUpdate)
+        DataRemoteSync.subscribe(apibalegoConfig.dataSyncEndpoint, syncUrl(), ListSerializer(ApiEntryRaw.serializer()), ::handleUpdate)
     }
 
     /** The name used to identify the built-in gamemaster subscription (see [DataRemoteSync.setUrl]). */
-    fun subscriptionName(): String = ApiBalegoConfig.dataSyncEndpoint
+    fun subscriptionName(): String = apibalegoConfig.dataSyncEndpoint
 
-    fun syncUrl(): String = "${ApiBalegoConfig.dataSyncUrl}/${ApiBalegoConfig.dataSyncEndpoint}"
+    fun syncUrl(): String = "${apibalegoConfig.dataSyncUrl}/${apibalegoConfig.dataSyncEndpoint}"
 
     object Callbacks {
         fun onPlayerJoin(player: ServerPlayer) {

@@ -45,14 +45,13 @@ class ProjectUtils(
     }
 
     // neoforge doesn't have mapping issues
-    fun getResourcefulConfig(loader: String = "neoforge"): String {
+    fun getYacl(loader: String = "neoforge"): String {
         val mcVersion = libs.findVersion("minecraft").get().toString()
-        val rmcVersion = libs.findVersion("rconfigMc").get().toString()
-        val version = libs.findVersion("rconfig").get().toString()
+        val ymcVersion = libs.findVersion("yaclMc").get().toString()
+        val version = libs.findVersion("yacl").get().toString()
 
-        return "com.teamresourceful.resourcefulconfig" +
-                ":resourcefulconfig-${loader}-${if (rmcVersion == "") mcVersion else rmcVersion}" +
-                ":$version"
+        return "dev.isxander:yet-another-config-lib" +
+                ":$version+${if (ymcVersion == "") mcVersion else ymcVersion}-$loader"
     }
 
     fun addExtraResourceProp(key: String, value: String) {

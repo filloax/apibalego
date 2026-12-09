@@ -16,8 +16,9 @@
     # optional: separate version for filloaxlib common, defaults to filloaxlib version if unset
 #    filloaxlibCommon = "0.42.0-26.3"
     modmenu = "21.0.0-beta.1"
-    rconfig = "6.0.1"
-    rconfigMc = "26.3"
+    # https://modrinth.com/mod/yacl/versions
+    yacl = "3.9.12"
+    yaclMc = "26.3"
 
 # Mod compatibility dependencies (todo: re-enabled if needed after 26.2 transition)
     lithostitched-neoforge = "1.7.9-neoforge-26.1"
@@ -76,7 +77,6 @@
     # filloaxlib depends on various things, so define in build.gradle
     modmenu = { group = "com.terraformersmc", name = "modmenu", version.ref = "modmenu" }
     # name depends on mc version, so define in build.gradle
-    # rconfig = { group = "com.teamresourceful.resourcefulconfig", name = "resourcefulconfig-common-", version.ref = "modmenu" }
 
 # Mod compatibility
     #lithostitched = { group = "maven.modrinth", name = "lithostitched", version.ref = "lithostitched" }

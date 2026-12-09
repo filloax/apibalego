@@ -6,7 +6,7 @@ import com.ruslan.apibalego.client.http.ClientApiEntryRaw
 import com.ruslan.apibalego.client.http.ClientApiEntryRegistry
 import com.ruslan.apibalego.client.http.ClientGamemasterApi
 import com.ruslan.apibalego.client.http.ID_CLIENT_API_HANDLER_RESOURCEPACK
-import com.ruslan.apibalego.config.ApiBalegoConfig
+import com.ruslan.apibalego.config.apibalegoConfig
 import com.ruslan.apibalego.http.HttpFetcher
 import com.ruslan.apibalego.pack.ApibalegoRepositorySource
 import kotlinx.serialization.builtins.ListSerializer
@@ -31,12 +31,12 @@ object PreloadPackSyncClient {
     fun clientRepositorySource() = ApibalegoRepositorySource(clientResourcePackDir(), PackType.CLIENT_RESOURCES)
 
     fun preloadClientResourcePacks() {
-        if (!ApiBalegoConfig.clientDataSync || !ApiBalegoConfig.clientResourcePackSync) return
+        if (!apibalegoConfig.clientDataSync || !apibalegoConfig.clientResourcePackSync) return
 
         // type= is a hint for backends that support filtering server-side to shrink the response;
         // we still filter client-side below regardless, since it's not guaranteed to be honored.
         val url = "${ClientGamemasterApi.syncUrl()}?type=${urlEncode(ID_CLIENT_API_HANDLER_RESOURCEPACK.toString())}"
-        val rawEntries = fetchEntries(url, ApiBalegoConfig.clientDataSyncApiKey)
+        val rawEntries = fetchEntries(url, apibalegoConfig.clientDataSyncApiKey)
         if (rawEntries == null) {
             ApibalegoMod.LOGGER.warn("Preload resource pack sync: gamemaster unreachable, using whatever's already on disk")
             return

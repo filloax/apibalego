@@ -4,7 +4,7 @@ import com.ruslan.apibalego.ApibalegoMod
 import com.ruslan.apibalego.client.http.ClientApiEntry
 import com.ruslan.apibalego.client.http.ClientApiEntryHandler
 import com.ruslan.apibalego.client.pack.PreloadPackSyncClient
-import com.ruslan.apibalego.config.ApiBalegoConfig
+import com.ruslan.apibalego.config.apibalegoConfig
 import com.ruslan.apibalego.utils.RemoteDownloadUtils
 import kotlinx.serialization.Serializable
 import org.apache.logging.log4j.Level
@@ -39,7 +39,7 @@ object ClientResourcePackHandler : ClientApiEntryHandler<ClientResourcePackHandl
      * Applies only after initial preload (which is before normal api sync)
      */
     override fun handleApiUpdate(client: Minecraft, entries: Collection<ClientApiEntry<PackDetails>>) {
-        if (!ApiBalegoConfig.clientResourcePackSync) {
+        if (!apibalegoConfig.clientResourcePackSync) {
             if (entries.isNotEmpty())
                 ApibalegoMod.LOGGER.warn("Received resource pack entries but client resource pack sync disabled, ignoring!")
             return
@@ -100,7 +100,7 @@ object ClientResourcePackHandler : ClientApiEntryHandler<ClientResourcePackHandl
             val target = dir.resolve(name)
             if (!target.exists()) {
                 if (!RemoteDownloadUtils.isUrlAllowed(
-                        details.downloadUrl, ApiBalegoConfig.clientDataSyncUrl, ApiBalegoConfig.clientResourcePackAllowExternalUrl
+                        details.downloadUrl, apibalegoConfig.clientDataSyncUrl, apibalegoConfig.clientResourcePackAllowExternalUrl
                 )) {
                     ApibalegoMod.LOGGER.error(
                         "Resource pack '$id' download URL '${details.downloadUrl}' not allowed " +
@@ -109,7 +109,7 @@ object ClientResourcePackHandler : ClientApiEntryHandler<ClientResourcePackHandl
                     return@forEach
                 }
                 try {
-                    RemoteDownloadUtils.downloadToFile(target, details.downloadUrl, ApiBalegoConfig.clientDataSyncApiKey)
+                    RemoteDownloadUtils.downloadToFile(target, details.downloadUrl, apibalegoConfig.clientDataSyncApiKey)
                     downloaded = true
                 } catch (e: Exception) {
                     ApibalegoMod.LOGGER.error("Failed to download resource pack '$id' from ${details.downloadUrl}: ${e.message}")

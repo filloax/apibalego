@@ -1,7 +1,7 @@
 package com.ruslan.apibalego.client.http
 
 import com.ruslan.apibalego.ApibalegoMod
-import com.ruslan.apibalego.config.ApiBalegoConfig
+import com.ruslan.apibalego.config.apibalegoConfig
 import kotlinx.serialization.builtins.ListSerializer
 import net.minecraft.client.Minecraft
 import java.util.Objects
@@ -14,15 +14,15 @@ object ClientGamemasterApi {
     private var lastHash: Int? = null
 
     fun init() {
-        ClientDataSync.headers(subscriptionName())["apiKey"] = ApiBalegoConfig.clientDataSyncApiKey
+        ClientDataSync.headers(subscriptionName())["apiKey"] = apibalegoConfig.clientDataSyncApiKey
 
         ClientDataSync.subscribe(subscriptionName(), syncUrl(), ListSerializer(ClientApiEntryRaw.serializer()), ::handleUpdate)
     }
 
     /** The name used to identify this subscription (see [ClientDataSync.setUrl]). */
-    fun subscriptionName(): String = ApiBalegoConfig.clientDataSyncEndpoint
+    fun subscriptionName(): String = apibalegoConfig.clientDataSyncEndpoint
 
-    fun syncUrl(): String = "${ApiBalegoConfig.clientDataSyncUrl}/${ApiBalegoConfig.clientDataSyncEndpoint}"
+    fun syncUrl(): String = "${apibalegoConfig.clientDataSyncUrl}/${apibalegoConfig.clientDataSyncEndpoint}"
 
     private fun handleUpdate(entries: List<ClientApiEntryRaw>) {
         val hash = Objects.hash(entries)

@@ -2,6 +2,7 @@ package com.ruslan.apibalego.client.socket
 
 import com.ruslan.apibalego.ApibalegoMod
 import com.ruslan.apibalego.config.ApiBalegoConfig
+import com.ruslan.apibalego.config.apibalegoConfig
 import com.ruslan.apibalego.socket.LiveSocket
 import com.ruslan.apibalego.socket.ResponseSender
 import io.socket.client.IO
@@ -36,7 +37,7 @@ class ClientLiveUpdatesConnection internal constructor(
         private fun defaultSocket(uri: URI, options: IO.Options): Socket = IO.socket(uri, options)
 
         /** No config of its own: piggybacks on [ApiBalegoConfig.liveUpdateService] (feature toggle) and [ApiBalegoConfig.clientDataSync] (client connects on its own). */
-        private fun enabled() = ApiBalegoConfig.liveUpdateService && ApiBalegoConfig.clientDataSync
+        private fun enabled() = apibalegoConfig.liveUpdateService && apibalegoConfig.clientDataSync
 
         fun clientStart() {
             if (activeConnection == null && enabled()) {
@@ -63,8 +64,8 @@ class ClientLiveUpdatesConnection internal constructor(
         var interrupted = false
         while (running && socket == null && !interrupted) {
             // Same endpoint as the server-side connection; the client just listens for different events past "reload".
-            val host = ApiBalegoConfig.liveUpdateUrl
-            val port = ApiBalegoConfig.liveUpdatePort
+            val host = apibalegoConfig.liveUpdateUrl
+            val port = apibalegoConfig.liveUpdatePort
             val uri = if (port > 0) URI("$host:$port") else URI(host)
             var success = false
 
@@ -82,7 +83,7 @@ class ClientLiveUpdatesConnection internal constructor(
                 logInfo("Attempting connection to $uri...")
 
                 val options = IO.Options.builder()
-                    .setExtraHeaders(mapOf("apiKey" to listOf(ApiBalegoConfig.clientDataSyncApiKey)))
+                    .setExtraHeaders(mapOf("apiKey" to listOf(apibalegoConfig.clientDataSyncApiKey)))
                     .build()
                 val newSocket = socketFactory(uri, options)
 

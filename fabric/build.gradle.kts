@@ -76,13 +76,14 @@ dependencies {
 
 	listOf(
 		libs.fabric.kotlin,
-		utils.getResourcefulConfig("fabric"),
+		utils.getYacl("fabric"),
 	).forEach {
 		implementation(it)
 		if (includeDeps)
 			include(it)
 	}
 
+	compileOnly(libs.modmenu)
 	localRuntime(libs.modmenu)
 
 	implementation( libs.kotlin.serialization ) { exclude(module = "kotlin-stdlib") }
