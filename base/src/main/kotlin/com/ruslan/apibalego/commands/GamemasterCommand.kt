@@ -1,15 +1,17 @@
 package com.ruslan.apibalego.commands
 
 import com.mojang.brigadier.CommandDispatcher
-import com.mojang.brigadier.arguments.StringArgumentType
-import com.ruslan.apibalego.config.apibalegoConfig
+import com.ruslan.apibalego.commands.GamemasterCommand.onReloadHooks
 import com.ruslan.apibalego.config.ApiBalegoConfigHandler
+import com.ruslan.apibalego.config.apibalegoConfig
 import com.ruslan.apibalego.http.DataRemoteSync
 import com.ruslan.apibalego.http.GamemasterApi
 import net.minecraft.ChatFormatting
 import net.minecraft.commands.CommandBuildContext
+import net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.Commands.*
+import net.minecraft.commands.arguments.StringArgument
 import net.minecraft.network.chat.Component
 import net.minecraft.server.MinecraftServer
 import java.net.URI
@@ -44,8 +46,8 @@ object GamemasterCommand {
                     .executes { ctx -> setEnabled(ctx.source, false) }
                 )
                 .then(literal("url")
-                    .then(argument("webUrl", StringArgumentType.string())
-                        .executes { ctx -> setUrl(ctx.source, StringArgumentType.getString(ctx, "webUrl")) }
+                    .then(argument("webUrl", StringArgument.string())
+                        .executes { ctx -> setUrl(ctx.source, StringArgument.getString(ctx, "webUrl")) }
                     )
                 )
         )

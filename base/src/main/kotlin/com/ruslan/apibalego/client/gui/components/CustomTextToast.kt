@@ -3,9 +3,9 @@ package com.ruslan.apibalego.client.gui.components
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.GuiPipeline
 import net.minecraft.client.gui.components.toasts.Toast
 import net.minecraft.client.gui.components.toasts.ToastManager
-import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
 import net.minecraft.util.FormattedCharSequence
@@ -68,7 +68,7 @@ class CustomTextToast private constructor(
         val j = min(60, width - i)
         val identifier = BACKGROUND_SPRITE
         guiGraphics.blitSprite(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             identifier,
             160,
             32,
@@ -83,7 +83,7 @@ class CustomTextToast private constructor(
         var k = i
         while (k < width - j) {
             guiGraphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 identifier,
                 160,
                 32,
@@ -98,7 +98,7 @@ class CustomTextToast private constructor(
         }
 
         guiGraphics.blitSprite(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             identifier,
             160,
             32,
@@ -135,7 +135,7 @@ class CustomTextToast private constructor(
         val i = this.width()
         if (i == 160 && this.messageLines.size <= 1) {
             guiGraphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 BACKGROUND_SPRITE,
                 0,
                 0,

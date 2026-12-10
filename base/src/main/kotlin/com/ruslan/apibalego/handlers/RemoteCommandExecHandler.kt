@@ -105,9 +105,8 @@ object RemoteCommandExecHandler : ApiEntryHandler<RemoteCommandExecHandler.Comma
     private fun performCommand(command: String, server: MinecraftServer, pos: Vec3? = null, player: ServerPlayer? = null): Boolean {
         return try {
             // use server stack for perms, but set entity for pos, @p, etc
-            val source = server.createCommandSourceStack().let {
+            val source = server.createCommandSourceStack(player?.level() ?: server.overworld()).let {
                     if (player != null) it.withEntity(player)
-                        .withLevel(player.level())
                         .withPosition(player.position())
                         .withRotation(player.rotationVector)
                     else it

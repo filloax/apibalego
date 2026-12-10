@@ -98,7 +98,7 @@ object ApibalegoGameTests {
                     helper.level.gameRules.get(GameRules.KEEP_INVENTORY),
                     "command did not run (keepInventory not set to true)",
                 )
-                server.commands.performPrefixedCommand(server.createCommandSourceStack(), "gamerule keep_inventory false")
+                server.commands.performPrefixedCommand(server.createCommandSourceStack(helper.level), "gamerule keep_inventory false")
 
                 commandType.dispatchUpdate(listOf(idemEntry), server)
             }
@@ -107,7 +107,7 @@ object ApibalegoGameTests {
                     helper.level.gameRules.get(GameRules.SEND_COMMAND_FEEDBACK),
                     "first dispatch should set send_command_feedback false",
                 )
-                server.commands.performPrefixedCommand(server.createCommandSourceStack(), "gamerule send_command_feedback true")
+                server.commands.performPrefixedCommand(server.createCommandSourceStack(helper.level), "gamerule send_command_feedback true")
                 helper.assertTrue(
                     helper.level.gameRules.get(GameRules.SEND_COMMAND_FEEDBACK),
                     "manual reset to true failed",
@@ -120,7 +120,7 @@ object ApibalegoGameTests {
                     helper.level.gameRules.get(GameRules.SEND_COMMAND_FEEDBACK),
                     "second dispatch with same id must be skipped (idempotent)",
                 )
-                server.commands.performPrefixedCommand(server.createCommandSourceStack(), "gamerule send_command_feedback true")
+                server.commands.performPrefixedCommand(server.createCommandSourceStack(helper.level), "gamerule send_command_feedback true")
                 apibalegoConfig.remoteCommandExecution = prevEnabled
             }
     }
