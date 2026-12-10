@@ -28,8 +28,12 @@ object ApiBalegoConfigHandler {
     private val loadCallbacks: MutableList<(ApiBalegoConfig) -> Unit> = mutableListOf()
 
     fun initConfig() {
+        val migrated = ConfigMigrations.migrate(YACLPlatform.getConfigDir())
+
         ApiBalegoConfig.setSource { handler.instance() }
         handler.load()
+        // rewrite migrated file in YACL format (add comments etc)
+        if (migrated) handler.save()
         initialized = true
         loadCallbacks.forEach { it(handler.instance()) }
     }

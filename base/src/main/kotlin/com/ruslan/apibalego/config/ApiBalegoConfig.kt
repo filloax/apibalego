@@ -8,6 +8,9 @@ import dev.isxander.yacl3.config.v2.api.autogen.StringField
 import dev.isxander.yacl3.config.v2.api.autogen.TickBox
 
 class ApiBalegoConfig {
+    @SerialEntry(comment = "Config format version, do not change")
+    var configVersion = CONFIG_VERSION
+
     @SerialEntry(comment = "CAREFUL: enables gamemaster-mode, allowing the player you decide to connect to to control the mod's features and more. Requires reloading the world.")
     @AutoGen(category = SERVER)
     @TickBox
@@ -104,6 +107,8 @@ class ApiBalegoConfig {
     var generateApiDocs = false
 
     companion object {
+        // Bump when changing the file layout (shouldn't happen unless we change config library again)
+        const val CONFIG_VERSION = 1
         const val SERVER = "server"
         const val CLIENT = "client"
         private val defaults = ApiBalegoConfig()
