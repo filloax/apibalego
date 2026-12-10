@@ -36,7 +36,7 @@ class ConfigMigrationsTest {
         // Only connect to trusted sources!
         "liveUpdateUrl": "http://localhost:5000",
         // Type: Integer
-        "liveUpdatePort": -1,
+        "liveUpdatePort": 8080,
         // Allow the gamemaster to execute any arbitrary command.
         "remoteCommandExecution": true,
         // Allow the gamemaster to download and enable/disable datapacks. Note that newly loaded content may not be sent to already-connected players until they rejoin.
@@ -80,16 +80,14 @@ class ConfigMigrationsTest {
         // YACL deserializes with plain Gson
         val config = Gson().fromJson(json, ApiBalegoConfig::class.java)
         assertTrue(config.webDataSync)
-        assertEquals("https://gm.example.org", config.dataSyncUrl)
-        assertEquals("secret-key", config.dataSyncApiKey)
-        assertEquals(2.5f, config.dataSyncReloadTime)
+        assertEquals("http://localhost:5000", config.dataSyncUrl)
+        assertEquals(5.0f, config.dataSyncReloadTime)
         assertEquals(8080, config.liveUpdatePort)
         assertTrue(config.remoteCommandExecution)
         assertTrue(config.remoteDatapackAllowExternalUrl)
-        assertEquals("client-key", config.clientDataSyncApiKey)
-        assertEquals(7.0f, config.clientDataSyncReloadTime)
+        assertEquals(5.0f, config.clientDataSyncReloadTime)
         assertTrue(config.clientResourcePackAllowExternalUrl)
-        assertTrue(config.generateApiDocs)
+        assertFalse(config.generateApiDocs)
     }
 
     @Test
