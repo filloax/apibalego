@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+Update to 26.4
+
 ## 1.2.0
 
 - Replace Resourceful Config with YACL to prepare for 26.4 update
