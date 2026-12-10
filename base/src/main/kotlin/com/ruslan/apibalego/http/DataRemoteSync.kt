@@ -2,7 +2,7 @@ package com.ruslan.apibalego.http
 
 import com.google.gson.GsonBuilder
 import com.ruslan.apibalego.ApibalegoMod
-import com.ruslan.apibalego.config.ApiBalegoConfig
+import com.ruslan.apibalego.config.apibalegoConfig
 import com.ruslan.apibalego.data.ApibalegoPersistentData
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.SerializationException
@@ -30,7 +30,7 @@ object DataRemoteSync {
         private set
 
     private var tickUpdateRealTimeDistance: Duration =
-        Duration.ofSeconds(((ApiBalegoConfig.dataSyncReloadTime * 60).toLong()))   // how often the mod should query the server
+        Duration.ofSeconds(((apibalegoConfig.dataSyncReloadTime * 60).toLong()))   // how often the mod should query the server
         set(value) {
             if (value > Duration.ofSeconds(10)) {
                 throw IllegalArgumentException("Duration too short, must be at least 10s: $value")
@@ -93,7 +93,7 @@ object DataRemoteSync {
      * @return A completable future that completes when all subscriptions do, and is true if all had a success
      */
     fun doSync(server: MinecraftServer): CompletableFuture<Boolean> {
-        if (!ApiBalegoConfig.webDataSync) {
+        if (!apibalegoConfig.webDataSync) {
             return CompletableFuture.completedFuture(false)
         }
 
@@ -257,7 +257,7 @@ object DataRemoteSync {
         }
 
         fun onServerLevel(server: MinecraftServer, level: ServerLevel) {
-            if (ApiBalegoConfig.webDataSync && level.dimension() == Level.OVERWORLD) {
+            if (apibalegoConfig.webDataSync && level.dimension() == Level.OVERWORLD) {
                 while (doOnNextServerStart.isNotEmpty()) {
                     doOnNextServerStart.poll()(server)
                 }
@@ -265,7 +265,7 @@ object DataRemoteSync {
         }
 
         fun onServerTick(server: MinecraftServer) {
-            if (ApiBalegoConfig.webDataSync) {
+            if (apibalegoConfig.webDataSync) {
                 val time = LocalDateTime.now()
                 // check real time to make pause not affect it
                 if (lastUpdateTime?.let{ Duration.between(it, time) >= tickUpdateRealTimeDistance } == true) {

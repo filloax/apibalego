@@ -1,7 +1,7 @@
 package com.ruslan.apibalego.client.http
 
 import com.ruslan.apibalego.ApibalegoMod
-import com.ruslan.apibalego.config.ApiBalegoConfig
+import com.ruslan.apibalego.config.apibalegoConfig
 import com.ruslan.apibalego.http.HttpFetcher
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.SerializationException
@@ -55,8 +55,8 @@ object ClientDataSync {
     fun headers(name: String): MutableMap<String, String> =
         subscriptionHeaders.computeIfAbsent(name) { mutableMapOf() }
 
-    fun start(syncInterval: Duration = Duration.ofMinutes(ApiBalegoConfig.clientDataSyncReloadTime.toLong())) {
-        if (!ApiBalegoConfig.clientDataSync) return
+    fun start(syncInterval: Duration = Duration.ofMinutes(apibalegoConfig.clientDataSyncReloadTime.toLong())) {
+        if (!apibalegoConfig.clientDataSync) return
 
         httpFetcher.start()
         loadFromCache()

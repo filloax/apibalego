@@ -32,6 +32,6 @@ issueTrackerURL="https://github.com/filloax/apibalego/issues"
     versionRange="[${filloaxlib_version},)"
 
 [[dependencies]]
-    modId="resourcefulconfig"
+    modId="yet_another_config_lib_v3"
     type="required"
-    versionRange="[${rconfig_version},)"
+    versionRange="[${yacl_version},)"

@@ -38,7 +38,7 @@ dependencies {
 
 	socketIoLibs.forEach(this::compileOnly)
 
-	compileOnly(utils.getResourcefulConfig())
+	compileOnly(utils.getYacl())
 	compileOnly(utils.getFilloaxlib())
 
     //#region Test deps

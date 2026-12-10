@@ -88,11 +88,22 @@ repositories {
     exclusiveContent {
         forRepositories(
             maven {
-                name = "Team Resourceful Maven"
-                url = uri("https://maven.teamresourceful.com/repository/maven-public/")
+                name = "Xander Maven"
+                url = uri("https://maven.isxander.dev/releases")
             }
         )
-        filter { includeGroup("com.teamresourceful.resourcefulconfig") }
+        filter { includeGroup("dev.isxander") }
+    }
+
+    // For YACL
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Quilt"
+                url = uri("https://maven.quiltmc.org/repository/release")
+            }
+        }
+        filter { includeGroup("org.quiltmc.parsers") }
     }
 
     maven("https://cursemaven.com")
@@ -133,8 +144,7 @@ val kotlinforgeVersionRange = libs.findVersion("kotlinforge.range").get()
 
 // Libraries
 val filloaxlibVersion = libs.findVersion("filloaxlib").get().toString()
-val rconfigVersion = libs.findVersion("rconfig").get().toString()
-val rconfigMcVersion = libs.findVersion("rconfigMc").get().toString()
+val yaclVersion = libs.findVersion("yacl").get().toString()
 
 // Optional mod synergy
 val cobblemonVersion = libs.findVersion("cobblemon").get().toString()
@@ -209,7 +219,7 @@ tasks.withType<ProcessResources>().configureEach {
         "kotlinforge_version_range" to kotlinforgeVersionRange,
 
         "filloaxlib_version" to filloaxlibVersion,
-        "rconfig_version" to rconfigVersion,
+        "yacl_version" to yaclVersion,
 
         "cobblemon_version" to cobblemonVersion,
         "rctapi_version" to rctApiVersion,

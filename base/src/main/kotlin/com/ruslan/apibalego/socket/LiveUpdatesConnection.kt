@@ -1,7 +1,7 @@
 package com.ruslan.apibalego.socket
 
 import com.ruslan.apibalego.ApibalegoMod
-import com.ruslan.apibalego.config.ApiBalegoConfig
+import com.ruslan.apibalego.config.apibalegoConfig
 import io.socket.client.IO
 import io.socket.client.Socket
 import kotlinx.serialization.json.Json
@@ -45,17 +45,17 @@ class LiveUpdatesConnection internal constructor(
         private fun defaultSocket(uri: URI, options: IO.Options): Socket = IO.socket(uri, options)
 
         fun serverStart(server: MinecraftServer) {
-            if (activeConnection == null && ApiBalegoConfig.liveUpdateService) {
+            if (activeConnection == null && apibalegoConfig.liveUpdateService) {
                 val conn = LiveUpdatesConnection(server)
                 conn.start()
                 activeConnection = conn
             }
-            else if (!ApiBalegoConfig.liveUpdateService)
+            else if (!apibalegoConfig.liveUpdateService)
                 ApibalegoMod.LOGGER.info("LiveUpdatesConnection was disabled from mod settings, will not start")
         }
 
         fun serverStop(server: MinecraftServer) {
-            if (ApiBalegoConfig.liveUpdateService) {
+            if (apibalegoConfig.liveUpdateService) {
                 activeConnection?.stop()
                 activeConnection = null
             }
@@ -70,8 +70,8 @@ class LiveUpdatesConnection internal constructor(
     private fun connect() {
         var interrupted = false
         while (running && socket == null && !interrupted) {
-            val host = ApiBalegoConfig.liveUpdateUrl
-            val port = ApiBalegoConfig.liveUpdatePort
+            val host = apibalegoConfig.liveUpdateUrl
+            val port = apibalegoConfig.liveUpdatePort
             val uri = if (port > 0) URI("$host:$port") else URI(host)
             var success = false
 
@@ -89,7 +89,7 @@ class LiveUpdatesConnection internal constructor(
                 logInfo("Attempting connection to $uri...")
 
                 val options = IO.Options.builder()
-                    .setExtraHeaders(mapOf("apiKey" to listOf(ApiBalegoConfig.dataSyncApiKey)))
+                    .setExtraHeaders(mapOf("apiKey" to listOf(apibalegoConfig.dataSyncApiKey)))
                     .build()
                 val newSocket = socketFactory(uri, options)
 

@@ -9,7 +9,7 @@ import com.ruslan.apibalego.client.http.ID_CLIENT_API_HANDLER_MENU_MESSAGE
 import com.ruslan.apibalego.client.http.ID_CLIENT_API_HANDLER_RESOURCEPACK
 import com.ruslan.apibalego.client.http.ID_CLIENT_API_HANDLER_TOAST
 import com.ruslan.apibalego.client.pack.PreloadPackSyncClient
-import com.ruslan.apibalego.config.ApiBalegoConfig
+import com.ruslan.apibalego.config.apibalegoConfig
 import com.sun.net.httpserver.HttpServer
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
@@ -157,9 +157,9 @@ object ApibalegoClientGameTests {
      * a gamemaster, so this calls it directly and then replays vanilla's startup selection step.
      */
     fun preloadedResourcePackSelected(driver: ClientTestDriver) {
-        val prevDataSync = ApiBalegoConfig.clientDataSync
-        val prevPackSync = ApiBalegoConfig.clientResourcePackSync
-        val prevUrl = ApiBalegoConfig.clientDataSyncUrl
+        val prevDataSync = apibalegoConfig.clientDataSync
+        val prevPackSync = apibalegoConfig.clientResourcePackSync
+        val prevUrl = apibalegoConfig.clientDataSyncUrl
         val (prevSelected, prevOptionPacks) = driver.onClient {
             it.resourcePackRepository.selectedIds.toList() to it.options.resourcePacks.toList()
         }
@@ -175,7 +175,7 @@ object ApibalegoClientGameTests {
             exchange.sendResponseHeaders(200, zipBytes.size.toLong())
             exchange.responseBody.use { it.write(zipBytes) }
         }
-        server.createContext("/${ApiBalegoConfig.clientDataSyncEndpoint}") { exchange ->
+        server.createContext("/${apibalegoConfig.clientDataSyncEndpoint}") { exchange ->
             exchange.sendResponseHeaders(200, syncBody.size.toLong())
             exchange.responseBody.use { it.write(syncBody) }
         }
@@ -184,10 +184,10 @@ object ApibalegoClientGameTests {
         val packId = "apibalego_rp_${entryId}_${packIdentity("1", url)}.zip"
         val packFile = PreloadPackSyncClient.clientResourcePackDir().resolve(packId)
         try {
-            ApiBalegoConfig.clientDataSync = true
-            ApiBalegoConfig.clientResourcePackSync = true
+            apibalegoConfig.clientDataSync = true
+            apibalegoConfig.clientResourcePackSync = true
             // same origin as the download, so no external URL permission needed
-            ApiBalegoConfig.clientDataSyncUrl = baseUrl
+            apibalegoConfig.clientDataSyncUrl = baseUrl
 
             PreloadPackSyncClient.preloadClientResourcePacks()
             check(Files.exists(packFile)) { "preload should have downloaded $packId" }
@@ -204,9 +204,9 @@ object ApibalegoClientGameTests {
             }
         } finally {
             server.stop(0)
-            ApiBalegoConfig.clientDataSync = prevDataSync
-            ApiBalegoConfig.clientResourcePackSync = prevPackSync
-            ApiBalegoConfig.clientDataSyncUrl = prevUrl
+            apibalegoConfig.clientDataSync = prevDataSync
+            apibalegoConfig.clientResourcePackSync = prevPackSync
+            apibalegoConfig.clientDataSyncUrl = prevUrl
             // selection was only changed in the repository, resources were never reloaded with
             // the pack, so its zip isn't held open and can be deleted right away
             driver.onClient { mc ->
@@ -229,18 +229,18 @@ object ApibalegoClientGameTests {
      * with the file deletion retried on later dispatches (the reload keeps the zip open at first).
      */
     fun resourcePackFullLifecycle(driver: ClientTestDriver) {
-        val prevSync = ApiBalegoConfig.clientResourcePackSync
-        val prevExternal = ApiBalegoConfig.clientResourcePackAllowExternalUrl
-        val prevUrl = ApiBalegoConfig.clientDataSyncUrl
+        val prevSync = apibalegoConfig.clientResourcePackSync
+        val prevExternal = apibalegoConfig.clientResourcePackAllowExternalUrl
+        val prevUrl = apibalegoConfig.clientDataSyncUrl
         val requestCount = AtomicInteger(0)
         val httpServer = startZipServer(buildResourcePackZipBytes(), requestCount)
         val httpServer2 = startZipServer(buildResourcePackZipBytes(), requestCount)
         val client = driver.onClient { it }
         try {
-            ApiBalegoConfig.clientResourcePackSync = true
-            ApiBalegoConfig.clientResourcePackAllowExternalUrl = false
+            apibalegoConfig.clientResourcePackSync = true
+            apibalegoConfig.clientResourcePackAllowExternalUrl = false
             // Arbitrary origin guaranteed to differ from the download server's port below.
-            ApiBalegoConfig.clientDataSyncUrl = "http://127.0.0.1:1"
+            apibalegoConfig.clientDataSyncUrl = "http://127.0.0.1:1"
 
             val entryId = "gt-rp-lifecycle-${System.nanoTime()}"
             val url = "http://127.0.0.1:${httpServer.address.port}/pack.zip"
@@ -257,7 +257,7 @@ object ApibalegoClientGameTests {
             driver.waitTicks(5)
             check(!Files.exists(packFile)) { "download must be rejected while external URLs are disabled" }
 
-            ApiBalegoConfig.clientResourcePackAllowExternalUrl = true
+            apibalegoConfig.clientResourcePackAllowExternalUrl = true
             ClientApiEntryRegistry.dispatchUpdate(listOf(packEntry(entryId, url)), client)
             // generous timeout: selection change triggers a full client resource reload
             driver.waitFor("pack downloaded and selected", timeoutTicks = 1200) { mc ->
@@ -317,9 +317,9 @@ object ApibalegoClientGameTests {
         } finally {
             httpServer.stop(0)
             httpServer2.stop(0)
-            ApiBalegoConfig.clientResourcePackSync = prevSync
-            ApiBalegoConfig.clientResourcePackAllowExternalUrl = prevExternal
-            ApiBalegoConfig.clientDataSyncUrl = prevUrl
+            apibalegoConfig.clientResourcePackSync = prevSync
+            apibalegoConfig.clientResourcePackAllowExternalUrl = prevExternal
+            apibalegoConfig.clientDataSyncUrl = prevUrl
         }
     }
 }

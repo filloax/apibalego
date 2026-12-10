@@ -26,11 +26,11 @@ Extracted from [Ruins of Growsseth](https://modrinth.com/mod/ruins-of-growsseth)
 ## Requirements
 
 - [FilloaxLib](https://modrinth.com/mod/filloaxlib) (Bundled, not needed to download)
-- [ResourcefulConfig](https://modrinth.com/mod/resourceful-config) 
+- [YetAnotherConfigLib (YACL)](https://modrinth.com/mod/yacl)
 
 ## Configuration
 
-`ApiBalegoConfig` (via ingame config or jsonc file) has:
+`ApiBalegoConfig` (via ingame config or json5 file) has:
 
 - Gamemaster server URL and port
 - Sync interval for HTTP polling

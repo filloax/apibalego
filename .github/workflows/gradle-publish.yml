@@ -164,13 +164,13 @@ jobs:
             name: Neoforge
             dependencies: |
               filloaxlib(required)
-              resourceful-config(required)
+              yacl(required)
               kotlin-for-forge(required)
           - platform: fabric
             name: Fabric
             dependencies: |
               filloaxlib(required)
-              resourceful-config(required)
+              yacl(required)
               fabric-language-kotlin(required)
               fabric-api(required)
 

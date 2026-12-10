@@ -3,7 +3,7 @@ package com.ruslan.apibalego.handlers
 import com.filloax.fxlib.api.ScheduledServerTask
 import com.ruslan.apibalego.ApibalegoMod
 import com.ruslan.apibalego.client.pack.PreloadPackSyncClient
-import com.ruslan.apibalego.config.ApiBalegoConfig
+import com.ruslan.apibalego.config.apibalegoConfig
 import com.ruslan.apibalego.http.ApiEntry
 import com.ruslan.apibalego.http.ApiEntryHandler
 import com.ruslan.apibalego.pack.PreloadPackSync
@@ -40,7 +40,7 @@ object RemoteDatapackHandler : ApiEntryHandler<RemoteDatapackHandler.DatapackDet
 
     // Applies only after preload, during normal api sync (preload runs earlier)
     override fun handleApiUpdate(server: MinecraftServer, entries: Collection<ApiEntry<DatapackDetails>>) {
-        if (!ApiBalegoConfig.remoteDatapackSync) {
+        if (!apibalegoConfig.remoteDatapackSync) {
             if (entries.isNotEmpty())
                 ApibalegoMod.LOGGER.warn("Received datapack entries but datapack sync disabled, ignoring!")
             return
@@ -101,7 +101,7 @@ object RemoteDatapackHandler : ApiEntryHandler<RemoteDatapackHandler.DatapackDet
             expectedFileNames.add(name)
             val target = dir.resolve(name)
             if (!target.exists()) {
-                if (!RemoteDownloadUtils.isUrlAllowed(details.downloadUrl, ApiBalegoConfig.dataSyncUrl, ApiBalegoConfig.remoteDatapackAllowExternalUrl)) {
+                if (!RemoteDownloadUtils.isUrlAllowed(details.downloadUrl, apibalegoConfig.dataSyncUrl, apibalegoConfig.remoteDatapackAllowExternalUrl)) {
                     ApibalegoMod.LOGGER.error(
                         "Datapack '$id' download URL '${details.downloadUrl}' not allowed " +
                             "(different origin than data sync URL, and external URLs disabled)"
@@ -109,7 +109,7 @@ object RemoteDatapackHandler : ApiEntryHandler<RemoteDatapackHandler.DatapackDet
                     return@forEach
                 }
                 try {
-                    RemoteDownloadUtils.downloadToFile(target, details.downloadUrl, ApiBalegoConfig.dataSyncApiKey)
+                    RemoteDownloadUtils.downloadToFile(target, details.downloadUrl, apibalegoConfig.dataSyncApiKey)
                     changed = true
                 } catch (e: Exception) {
                     ApibalegoMod.LOGGER.error("Failed to download datapack '$id' from ${details.downloadUrl}: ${e.message}")

@@ -5,7 +5,7 @@ import com.filloax.fxlib.api.entity.getPersistData
 import com.filloax.fxlib.api.nbt.putIfAbsent
 import com.ruslan.apibalego.ApiBalegoConstants
 import com.ruslan.apibalego.ApibalegoMod
-import com.ruslan.apibalego.config.ApiBalegoConfig
+import com.ruslan.apibalego.config.apibalegoConfig
 import com.ruslan.apibalego.data.ApibalegoPersistentData
 import com.ruslan.apibalego.http.ApiEntry
 import com.ruslan.apibalego.http.ApiEntryHandler
@@ -82,7 +82,7 @@ object RemoteCommandExecHandler : ApiEntryHandler<RemoteCommandExecHandler.Comma
     fun handleCommandMessage(dto: LiveCommandDto, server: MinecraftServer, responseSender: ResponseSender) {
         ApibalegoMod.LOGGER.info("LiveUpdatesConnection | Received command message ${dto.command}")
 
-        if (!ApiBalegoConfig.remoteCommandExecution) {
+        if (!apibalegoConfig.remoteCommandExecution) {
             ApibalegoMod.LOGGER.warn("Received command message but remote execution disabled, ignoring! ${dto.command}")
             responseSender.sendFailure("config_disabled")
             return
@@ -94,7 +94,7 @@ object RemoteCommandExecHandler : ApiEntryHandler<RemoteCommandExecHandler.Comma
     }
 
     private fun checkEnabled(entries: Collection<ApiEntry<CommandDetails>>): Boolean {
-        if (!ApiBalegoConfig.remoteCommandExecution) {
+        if (!apibalegoConfig.remoteCommandExecution) {
             if (entries.isNotEmpty())
                 ApibalegoMod.LOGGER.warn("Received command entries but remote execution disabled, ignoring!")
             return false

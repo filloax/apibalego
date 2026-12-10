@@ -2,7 +2,7 @@ package com.ruslan.apibalego.commands
 
 import com.mojang.brigadier.CommandDispatcher
 import com.mojang.brigadier.arguments.StringArgumentType
-import com.ruslan.apibalego.config.ApiBalegoConfig
+import com.ruslan.apibalego.config.apibalegoConfig
 import com.ruslan.apibalego.config.ApiBalegoConfigHandler
 import com.ruslan.apibalego.http.DataRemoteSync
 import com.ruslan.apibalego.http.GamemasterApi
@@ -57,14 +57,14 @@ object GamemasterCommand {
     }
 
     private fun printStatus(source: CommandSourceStack): Int {
-        if (!ApiBalegoConfig.webDataSync) {
+        if (!apibalegoConfig.webDataSync) {
             source.sendSystemMessage(Component.translatable("apibalego.commands.gmaster.status_off"))
             return 0
         }
         val suffix = if (DataRemoteSync.lastSyncSuccessful) "ok" else "ko"
         source.sendSystemMessage(Component.translatable(
             "apibalego.commands.gmaster.status_on_$suffix",
-            ApiBalegoConfig.dataSyncUrl, DataRemoteSync.lastSyncSuccessful
+            apibalegoConfig.dataSyncUrl, DataRemoteSync.lastSyncSuccessful
         ))
         source.sendSystemMessage(Component.translatable(
             "apibalego.commands.gmaster.status_time",
@@ -78,7 +78,7 @@ object GamemasterCommand {
         time?.let { DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").format(it) } ?: "-"
 
     private fun reload(source: CommandSourceStack): Int {
-        if (ApiBalegoConfig.webDataSync) {
+        if (apibalegoConfig.webDataSync) {
             source.sendSystemMessage(Component.translatable("apibalego.commands.gmaster.reload_start"))
             try {
                 DataRemoteSync.doSync(source.server).thenAccept {
@@ -103,13 +103,13 @@ object GamemasterCommand {
 
     private fun setEnabled(source: CommandSourceStack, value: Boolean): Int {
         val suffix = if (value) "on" else "off"
-        if (ApiBalegoConfig.webDataSync != value) {
-            ApiBalegoConfig.webDataSync = value
+        if (apibalegoConfig.webDataSync != value) {
+            apibalegoConfig.webDataSync = value
             ApiBalegoConfigHandler.saveConfig()
             runReloadHooks(source.server)
-            source.sendSuccess({Component.translatable("apibalego.commands.gmaster.set_$suffix", ApiBalegoConfig.dataSyncUrl).withStyle(ChatFormatting.YELLOW)}, true)
+            source.sendSuccess({Component.translatable("apibalego.commands.gmaster.set_$suffix", apibalegoConfig.dataSyncUrl).withStyle(ChatFormatting.YELLOW)}, true)
         } else {
-            source.sendSuccess({Component.translatable("apibalego.commands.gmaster.already_$suffix", ApiBalegoConfig.dataSyncUrl)}, true)
+            source.sendSuccess({Component.translatable("apibalego.commands.gmaster.already_$suffix", apibalegoConfig.dataSyncUrl)}, true)
         }
         return 1
     }
@@ -119,7 +119,7 @@ object GamemasterCommand {
             source.sendFailure(Component.translatable("apibalego.commands.gmaster.url_not_valid", url))
             return 0
         }
-        ApiBalegoConfig.dataSyncUrl = url
+        apibalegoConfig.dataSyncUrl = url
         ApiBalegoConfigHandler.saveConfig()
         DataRemoteSync.setUrl(GamemasterApi.subscriptionName(), GamemasterApi.syncUrl())
         runReloadHooks(source.server)

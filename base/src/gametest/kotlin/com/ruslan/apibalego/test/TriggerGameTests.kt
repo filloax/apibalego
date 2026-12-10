@@ -3,7 +3,7 @@ package com.ruslan.apibalego.test
 import com.filloax.fxlib.api.entity.getPersistData
 import com.ruslan.apibalego.ApiBalegoConstants
 import com.ruslan.apibalego.api.Apibalego
-import com.ruslan.apibalego.config.ApiBalegoConfig
+import com.ruslan.apibalego.config.apibalegoConfig
 import com.ruslan.apibalego.handlers.RemoteCommandExecHandler
 import com.ruslan.apibalego.handlers.ToastHandler
 import com.ruslan.apibalego.http.ApiEntry
@@ -48,7 +48,7 @@ object TriggerGameTests {
      */
     fun playerScopedStep(helper: GameTestHelper, sequence: GameTestSequence): GameTestSequence {
         // Config is toggled inside the sequence, as previous steps restore it while running
-        var prevEnabled = ApiBalegoConfig.remoteCommandExecution
+        var prevEnabled = apibalegoConfig.remoteCommandExecution
         val player = helper.makeMockServerPlayerInLevelAlt()
         val other = helper.makeMockServerPlayerInLevelAlt()
         val tag = "gt_player_cmd"
@@ -56,8 +56,8 @@ object TriggerGameTests {
 
         return sequence
             .thenExecute {
-                prevEnabled = ApiBalegoConfig.remoteCommandExecution
-                ApiBalegoConfig.remoteCommandExecution = true
+                prevEnabled = apibalegoConfig.remoteCommandExecution
+                apibalegoConfig.remoteCommandExecution = true
                 RemoteCommandExecHandler.handleApiUpdatePlayer(player, listOf(entry))
             }
             .thenExecute {
@@ -92,7 +92,7 @@ object TriggerGameTests {
                     other.getPersistData().getCompound(ApiBalegoConstants.CUSTOM_TOAST_MEMORY).getOrNull()?.contains(key) == true,
                     "player-scoped toast must not be sent to other players",
                 )
-                ApiBalegoConfig.remoteCommandExecution = prevEnabled
+                apibalegoConfig.remoteCommandExecution = prevEnabled
             }
     }
 
@@ -154,7 +154,7 @@ object TriggerGameTests {
      */
     fun triggerFlowStep(helper: GameTestHelper, sequence: GameTestSequence): GameTestSequence {
         val server = helper.level.server
-        var prevEnabled = ApiBalegoConfig.remoteCommandExecution
+        var prevEnabled = apibalegoConfig.remoteCommandExecution
         val player = helper.makeMockServerPlayerInLevelAlt()
         val lifeTag = "gt_trigger_life"
         val advTag = "gt_trigger_adv"
@@ -162,8 +162,8 @@ object TriggerGameTests {
 
         return sequence
             .thenExecute {
-                prevEnabled = ApiBalegoConfig.remoteCommandExecution
-                ApiBalegoConfig.remoteCommandExecution = true
+                prevEnabled = apibalegoConfig.remoteCommandExecution
+                apibalegoConfig.remoteCommandExecution = true
                 gamemasterUpdate(listOf(
                     triggerEntry("gt-trigger-life-${System.nanoTime()}", ID_TRIGGER_RESPAWN, null, "tag @s add $lifeTag"),
                     triggerEntry(
@@ -198,7 +198,7 @@ object TriggerGameTests {
             }
             .thenExecute {
                 gamemasterUpdate(listOf(), server)
-                ApiBalegoConfig.remoteCommandExecution = prevEnabled
+                apibalegoConfig.remoteCommandExecution = prevEnabled
             }
     }
 }

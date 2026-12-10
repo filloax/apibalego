@@ -3,32 +3,26 @@ package com.ruslan.apibalego.test
 import com.filloax.fxlib.api.FxLibServices
 import com.filloax.fxlib.api.entity.getPersistData
 import com.ruslan.apibalego.ApiBalegoConstants
-import com.ruslan.apibalego.config.ApiBalegoConfig
 import com.ruslan.apibalego.config.ApiBalegoConfigHandler
+import com.ruslan.apibalego.config.apibalegoConfig
 import com.ruslan.apibalego.handlers.RemoteDatapackHandler
 import com.ruslan.apibalego.handlers.RemoteStructuresHandler
 import com.ruslan.apibalego.handlers.ToastHandler
-import com.ruslan.apibalego.http.ApiEntry
-import com.ruslan.apibalego.http.ApiEntryRaw
-import com.ruslan.apibalego.http.ApiEntryRegistry
-import com.ruslan.apibalego.http.ApiEntryType
-import com.ruslan.apibalego.http.ID_API_HANDLER_COMMAND
-import com.ruslan.apibalego.http.ID_API_HANDLER_DATAPACK
-import com.ruslan.apibalego.http.ID_API_HANDLER_STRUCTURE
-import com.ruslan.apibalego.http.ID_API_HANDLER_TOAST
+import com.ruslan.apibalego.http.*
 import com.ruslan.apibalego.pack.PreloadPackSync
+import com.ruslan.apibalego.test.ApibalegoGameTests.combinedHandlerLifecycleTest
 import com.sun.net.httpserver.HttpServer
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import net.minecraft.core.BlockPos
 import net.minecraft.core.SectionPos
 import net.minecraft.core.registries.Registries
-import net.minecraft.world.level.ChunkPos
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.gametest.framework.GameTestSequence
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
 import net.minecraft.server.MinecraftServer
+import net.minecraft.world.level.ChunkPos
 import net.minecraft.world.level.gamerules.GameRules
 import java.io.ByteArrayOutputStream
 import java.net.InetSocketAddress
@@ -75,8 +69,8 @@ object ApibalegoGameTests {
      */
     private fun commandDispatchStep(helper: GameTestHelper, sequence: GameTestSequence): GameTestSequence {
         val server = helper.level.server
-        val prevEnabled = ApiBalegoConfig.remoteCommandExecution
-        ApiBalegoConfig.remoteCommandExecution = true
+        val prevEnabled = apibalegoConfig.remoteCommandExecution
+        apibalegoConfig.remoteCommandExecution = true
         val commandType = ApiEntryRegistry.lookupRaw(ID_API_HANDLER_COMMAND)
 
         commandType.dispatchUpdate(
@@ -127,7 +121,7 @@ object ApibalegoGameTests {
                     "second dispatch with same id must be skipped (idempotent)",
                 )
                 server.commands.performPrefixedCommand(server.createCommandSourceStack(), "gamerule send_command_feedback true")
-                ApiBalegoConfig.remoteCommandExecution = prevEnabled
+                apibalegoConfig.remoteCommandExecution = prevEnabled
             }
     }
 
@@ -289,13 +283,13 @@ object ApibalegoGameTests {
      */
     private fun datapackHandlerStep(helper: GameTestHelper, sequence: GameTestSequence): GameTestSequence {
         val server = helper.level.server
-        val prevEnabled = ApiBalegoConfig.remoteDatapackSync
-        val prevExternal = ApiBalegoConfig.remoteDatapackAllowExternalUrl
-        val prevSyncUrl = ApiBalegoConfig.dataSyncUrl
-        ApiBalegoConfig.remoteDatapackSync = false
-        ApiBalegoConfig.remoteDatapackAllowExternalUrl = false
+        val prevEnabled = apibalegoConfig.remoteDatapackSync
+        val prevExternal = apibalegoConfig.remoteDatapackAllowExternalUrl
+        val prevSyncUrl = apibalegoConfig.dataSyncUrl
+        apibalegoConfig.remoteDatapackSync = false
+        apibalegoConfig.remoteDatapackAllowExternalUrl = false
         // Arbitrary origin guaranteed to differ from the download servers' ports below.
-        ApiBalegoConfig.dataSyncUrl = "http://127.0.0.1:1"
+        apibalegoConfig.dataSyncUrl = "http://127.0.0.1:1"
 
         val disabledEntryId = "gt-dp-disabled-${System.nanoTime()}"
         val disabledUrl = "http://127.0.0.1:1/unused.zip"
@@ -324,12 +318,12 @@ object ApibalegoGameTests {
         return sequence
             .thenExecuteAfter(1) {
                 helper.assertFalse(Files.exists(disabledPackFile), "Disabled datapack sync must not install anything")
-                ApiBalegoConfig.remoteDatapackSync = true
+                apibalegoConfig.remoteDatapackSync = true
                 dispatchDatapackUpdate(listOf(makeDatapackEntry(entryId, url)), server)
             }
             .thenExecute {
                 helper.assertFalse(Files.exists(packFileV1), "download must be rejected while external URLs are disabled")
-                ApiBalegoConfig.remoteDatapackAllowExternalUrl = true
+                apibalegoConfig.remoteDatapackAllowExternalUrl = true
                 dispatchDatapackUpdate(listOf(makeDatapackEntry(entryId, url)), server)
             }
             .thenWaitUntil {
@@ -389,9 +383,9 @@ object ApibalegoGameTests {
             .thenExecute {
                 httpServer.stop(0)
                 httpServer2.stop(0)
-                ApiBalegoConfig.remoteDatapackSync = prevEnabled
-                ApiBalegoConfig.remoteDatapackAllowExternalUrl = prevExternal
-                ApiBalegoConfig.dataSyncUrl = prevSyncUrl
+                apibalegoConfig.remoteDatapackSync = prevEnabled
+                apibalegoConfig.remoteDatapackAllowExternalUrl = prevExternal
+                apibalegoConfig.dataSyncUrl = prevSyncUrl
             }
     }
 
@@ -408,8 +402,8 @@ object ApibalegoGameTests {
      * only ever one dispatch in flight at a time.
      */
     fun combinedHandlerLifecycleTest(helper: GameTestHelper) {
-        helper.assertTrue(ApiBalegoConfigHandler.config != null, "ApiBalegoConfig was not loaded")
-        helper.assertTrue(ApiBalegoConfig.dataSyncUrl.isNotBlank(), "dataSyncUrl default missing")
+        helper.assertTrue(ApiBalegoConfigHandler.initialized, "ApiBalegoConfig was not loaded")
+        helper.assertTrue(apibalegoConfig.dataSyncUrl.isNotBlank(), "dataSyncUrl default missing")
 
         var sequence = helper.startSequence()
         sequence = toastJoinStep(helper, sequence)
