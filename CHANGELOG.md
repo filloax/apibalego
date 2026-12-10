@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+
+- Replace Resourceful Config with YACL to prepare for 26.4 update
+  - This uses json5 config file, old one will be converted
+
 ## 1.1.2
 
 Update bundled filloaxlib to fix neoforge warning
